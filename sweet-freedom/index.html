@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Сладкая Свобода</title>
+<link rel="manifest" href="Ы">
+<meta name="theme-color" content="#fbbf24">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Свобода">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    background-attachment: fixed; color: #451a03; min-height: 100vh;
+  }
+  button, .card, .tab-btn, .lang-btn { transition: all .25s ease; }
+  .card { background: #fffdf7; border: 1px solid #fde68a; border-radius: 22px; box-shadow: 0 2px 6px rgba(120,53,15,.06); }
+  .tab-content { display: none; }
+  .tab-content.active { display: flex; flex-direction: column; animation: tabEnter .45s cubic-bezier(.22,1,.36,1); }
+  @keyframes tabEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Flame */
+  .flame-wrap { position: relative; width: 100%; max-width: 240px; margin: 0 auto; aspect-ratio: 200/260; }
+  .flame-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(251,191,36,.55)) drop-shadow(0 6px 10px rgba(234,88,12,.25)); }
+  .flame-outer { animation: flameOuter 2.6s ease-in-out infinite; transform-origin: 100px 250px; }
+  .flame-mid { animation: flameMid 2s ease-in-out infinite; transform-origin: 100px 250px; }
+  .flame-inner { animation: flameInner 1.5s ease-in-out infinite; transform-origin: 100px 250px; }
+  @keyframes flameOuter { 0%,100% { transform: scale(1) rotate(-1.5deg); } 50% { transform: scale(1.05) rotate(1.5deg); } }
+  @keyframes flameMid { 0%,100% { transform: scale(1) rotate(1deg); } 50% { transform: scale(1.06) rotate(-1deg); } }
+  @keyframes flameInner { 0%,100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.1); opacity: 1; } }
+  .flame-glow { position: absolute; inset: -15%; z-index: -1; background: radial-gradient(circle, rgba(251,191,36,.35) 0%, transparent 65%); border-radius: 50%; animation: glowPulse 3s ease-in-out infinite; }
+  @keyframes glowPulse { 0%,100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+  .flame-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 22%; pointer-events: none; }
+  .flame-num { font-size: clamp(42px, 11vw, 64px); font-weight: 800; line-height: 1; color: #7c2d12; text-shadow: 0 1px 0 rgba(255,255,255,.7), 0 2px 8px rgba(255,255,255,.6); }
+  .flame-label { font-size: 13px; font-weight: 600; color: #7c2d12; opacity: .85; margin-top: 2px; }
+
+  /* Calendar */
+  .day-cell { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; border-radius: 10px; }
+  .cal-dark { background: #1c1917; border: 1px solid #44403c; }
+  .cal-dark .day-clean { background: #f59e0b; color: #451a03; box-shadow: 0 0 10px rgba(245,158,11,.45); }
+  .cal-dark .day-relapse { background: #b91c1c; color: #fee2e2; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .cal-dark .day-empty { background: #292524; color: #78716c; }
+  .cal-dark .day-today { box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251,191,36,.5); }
+  .cal-dark .weekday { color: #a8a29e; font-size: 11px; text-align: center; padding-bottom: 4px; }
+  .cal-dark .month-label { color: #fef3c7; font-weight: 600; }
+  .cal-dark .nav-btn { color: #fbbf24; }
+  .cal-dark .nav-btn:hover { background: rgba(251,191,36,.1); }
+  .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .mini-cal-day { aspect-ratio: 1/1; border-radius: 4px; background: #fef9e7; transition: all .2s; }
+  .mini-cal-day.clean { background: #a3e635; }
+  .mini-cal-day.relapse { background: #f87171; }
+  .mini-cal-day.today { box-shadow: 0 0 0 2px #f59e0b; }
+
+  /* Robot */
+  .robot-wrap { display: flex; justify-content: center; align-items: center; animation: robotFloatIn .8s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes robotFloatIn { 0% { opacity: 0; transform: translateY(70px) scale(.85); } 60% { opacity: 1; transform: translateY(-10px) scale(1.03); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  .robot-svg { width: 100%; max-width: 150px; height: auto; display: block; }
+  .robot-body { animation: robotBob 3.2s ease-in-out infinite; transform-origin: center bottom; }
+  @keyframes robotBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .robot-eyes { animation: robotLook 9s ease-in-out infinite; transform-origin: 110px 122px; }
+  @keyframes robotLook { 0%,100% { transform: translate(0,0); } 12%,28% { transform: translate(-3px,0); } 42%,58% { transform: translate(0,3px); } 72%,88% { transform: translate(3px,0); } }
+  .robot-eyes-blink { animation: robotBlink 5s ease-in-out infinite; transform-origin: 110px 122px; }
+  @keyframes robotBlink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .robot-arm-l { transform-origin: 68px 210px; animation: robotWave 10s ease-in-out infinite; }
+  @keyframes robotWave { 0%,84%,100% { transform: rotate(0); } 87%,92% { transform: rotate(-25deg); } 95% { transform: rotate(0); } }
+  .robot-leg-r { transform-origin: 130px 285px; animation: robotTap 6s ease-in-out infinite; }
+  @keyframes robotTap { 0%,88%,100% { transform: rotate(0); } 92% { transform: rotate(-12deg); } 96% { transform: rotate(0); } }
+  .robot-sad .mouth-happy, .robot-thinking .mouth-happy, .robot-surprised .mouth-happy, .robot-laughing .mouth-happy { display: none; }
+  .robot-sad .mouth-sad { display: block !important; }
+  .robot-sad .robot-eyes { animation: none; transform: translateY(5px); }
+  .robot-sad .robot-eyes-blink { animation: none; }
+  .robot-sad .robot-body { animation: robotSadBob .7s ease; }
+  @keyframes robotSadBob { 0%,100% { transform: translateY(0); } 35% { transform: translateY(6px) rotate(2deg); } 70% { transform: translateY(6px) rotate(-2deg); } }
+  .robot-happy .robot-body { animation: robotHappy .9s ease; }
+  @keyframes robotHappy { 0%,100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-16px) scale(1.03); } 50% { transform: translateY(0) scale(1); } 75% { transform: translateY(-8px) scale(1.01); } }
+  .robot-thinking .robot-eyes { animation: none; transform: translateY(-5px) translateX(-3px); }
+  .robot-thinking .mouth-think { display: block !important; }
+  .robot-thinking .mouth-happy { display: none; }
+  .robot-surprised .robot-eyes { animation: none; transform: scale(1.15); }
+  .robot-surprised .mouth-surprised { display: block !important; }
+  .robot-laughing .mouth-laughing { display: block !important; }
+  .robot-laughing .robot-body { animation: robotLaugh .4s ease infinite; }
+  @keyframes robotLaugh { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* Chat */
+  .chat-bubble { animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #fcd34d; border-radius: 3px; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(69,26,3,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; animation: fadeIn .2s; }
+  .modal-content { background: #fffdf7; border-radius: 24px; max-width: 440px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(69,26,3,.35); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #451a03; color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; z-index: 100; animation: toastIn .3s ease; box-shadow: 0 10px 30px rgba(69,26,3,.3); }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .badge-toast { background: linear-gradient(135deg, #fbbf24, #f59e0b); border: 2px solid #fff; }
+
+  .avatar-circle { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #fde68a, #fcd34d); display: flex; align-items: center; justify-content: center; font-size: 44px; overflow: hidden; cursor: pointer; border: 3px solid #fffdf7; box-shadow: 0 4px 14px rgba(245,158,11,.28); flex-shrink: 0; }
+  .avatar-circle:hover { transform: scale(1.05); box-shadow: 0 6px 18px rgba(245,158,11,.4); }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .stat-chip { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 8px 10px; text-align: center; flex: 1; }
+  .stat-chip .stat-val { font-weight: 700; color: #7c2d12; font-size: 16px; line-height: 1.1; }
+  .stat-chip .stat-lbl { font-size: 10px; color: #a16207; margin-top: 2px; }
+
+  /* XP bar */
+  .xp-bar { height: 6px; background: #fef3c7; border-radius: 999px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f59e0b); border-radius: 999px; transition: width .5s ease; }
+
+  /* Mood */
+  .mood-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fde68a; background: #fffdf7; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .mood-btn.selected { border-color: #f59e0b; background: #fef3c7; transform: scale(1.1); box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+
+  /* Water glass */
+  .glass { width: 100%; aspect-ratio: .55; position: relative; }
+  .glass-body { position: absolute; inset: 0; border: 2px solid #93c5fd; border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; background: #f0f9ff; }
+  .glass-fill { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, #7dd3fc, #0ea5e9); transition: height .4s ease; }
+  .glass-fill::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 3px; background: #bae6fd; border-radius: 2px; }
+  .glass-full .glass-body { border-color: #0284c7; box-shadow: 0 0 10px rgba(14,165,233,.4); }
+
+  /* Achievements */
+  .ach-badge { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #fde68a, #fbbf24); border: 3px solid #fffdf7; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .ach-badge.locked { background: #f5f5f4; border-color: #e7e5e4; filter: grayscale(1); opacity: .5; }
+
+  /* Quick buttons */
+  .quick-btn { padding: 6px 12px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 500; border: 1px solid #fde68a; white-space: nowrap; }
+  .quick-btn:hover { background: #fde68a; }
+
+  /* Weekly chart */
+  .week-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .week-bar-fill { width: 100%; max-width: 22px; background: linear-gradient(180deg, #fbbf24, #f59e0b); border-radius: 4px 4px 0 0; min-height: 2px; transition: height .4s; }
+  .week-bar-fill.empty { background: #f5f5f4; }
+  .week-bar-lbl { font-size: 10px; color: #a16207; }
+
+  /* Relapse modal */
+  .reason-btn { padding: 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fde68a; text-align: center; font-size: 14px; color: #78350f; }
+  .reason-btn:hover { background: #fef3c7; border-color: #fbbf24; }
+</style>
+</head>
+<body>
+<div class="max-w-2xl w-full mx-auto p-3 sm:p-5 flex flex-col min-h-screen">
+
+  <header class="flex items-center justify-between mb-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-amber-900" data-i18n="appName">Сладкая Свобода</h1>
+      <p class="text-xs text-amber-700" data-i18n="tagline">Твой путь к свободе 💛</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex gap-1 bg-white/70 rounded-full p-1 border border-amber-200">
+        <button data-lang="ru" class="lang-btn px-2.5 py-1 rounded-full text-xs font-medium">RU</button>
+        <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-medium">EN</button>
+      </div>
+      <button id="settingsBtn" class="w-9 h-9 rounded-full bg-white/70 border border-amber-200 flex items-center justify-center text-lg hover:bg-amber-50">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="grid grid-cols-4 gap-1 bg-white/70 border border-amber-200 rounded-2xl p-1 mb-4">
+    <button data-tab="home" class="tab-btn py-2 rounded-xl text-xs sm:text-sm font-medium">🏠 <span data-i18n="tabHome">Главная</span></button>
+    <button data-tab="calendar" class="tab-btn py-2 rounded-xl text-xs sm:text-sm font-medium">📅 <span data-i18n="tabCalendar">Календарь</span></button>
+    <button data-tab="water" class="tab-btn py-2 rounded-xl text-xs sm:text-sm font-medium">💧 <span data-i18n="tabWater">Вода</span></button>
+    <button data-tab="assistant" class="tab-btn py-2 rounded-xl text-xs sm:text-sm font-medium">🤖 Bausch</button>
+  </nav>
+
+  <main class="flex-1 flex flex-col">
+
+    <!-- HOME -->
+    <section id="tab-home" class="tab-content gap-3">
+      <div class="card p-4 flex items-center gap-4">
+        <div class="avatar-circle" id="avatarBtn" title="Загрузить аватар">
+          <img id="avatarImg" src="" style="display:none;">
+          <span id="avatarDefault">👤</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2">
+            <span class="text-xs text-amber-600" data-i18n="levelLabel">Уровень</span>
+            <span id="levelNum" class="text-sm font-bold text-amber-900">1</span>
+            <span id="levelName" class="text-xs font-medium text-amber-700">Новичок</span>
+          </div>
+          <div class="xp-bar mt-1 mb-1"><div id="xpFill" class="xp-fill" style="width:0%"></div></div>
+          <div class="text-[10px] text-amber-600" id="xpText">0 / 100 XP</div>
+        </div>
+      </div>
+      <input type="file" id="avatarInput" accept="image/*" class="hidden">
+
+      <!-- Affirmation -->
+      <div class="card p-3 flex items-center gap-3" style="background: linear-gradient(135deg, #fef3c7, #fffbeb);">
+        <div class="text-2xl">💛</div>
+        <div class="flex-1">
+          <div class="text-[10px] font-medium text-amber-700 uppercase tracking-wide" data-i18n="affTitle">Аффирмация дня</div>
+          <div id="affText" class="text-sm text-amber-900 italic">—</div>
+        </div>
+      </div>
+
+      <!-- Flame -->
+      <div class="card p-5 pb-4 flex flex-col items-center">
+        <div class="flame-wrap">
+          <div class="flame-glow"></div>
+          <svg class="flame-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="flameOuterGrad" cx="50%" cy="80%" r="65%">
+                <stop offset="0%" stop-color="#fde68a"/><stop offset="35%" stop-color="#fbbf24"/>
+                <stop offset="65%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/>
+              </radialGradient>
+              <radialGradient id="flameMidGrad" cx="50%" cy="85%" r="55%">
+                <stop offset="0%" stop-color="#fef3c7"/><stop offset="45%" stop-color="#fcd34d"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+              <radialGradient id="flameInnerGrad" cx="50%" cy="88%" r="45%">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#fef3c7"/>
+                <stop offset="100%" stop-color="#fbbf24"/>
+              </radialGradient>
+            </defs>
+            <path class="flame-outer" d="M100,15 C140,75 170,140 165,190 C160,230 130,252 100,252 C70,252 40,230 35,190 C30,140 60,75 100,15 Z" fill="url(#flameOuterGrad)"/>
+            <path class="flame-mid" d="M100,55 C128,105 148,155 145,188 C142,220 122,236 100,236 C78,236 58,220 55,188 C52,155 72,105 100,55 Z" fill="url(#flameMidGrad)"/>
+            <path class="flame-inner" d="M100,105 C117,145 128,175 126,195 C125,213 113,224 100,224 C87,224 75,213 74,195 C72,175 83,145 100,105 Z" fill="url(#flameInnerGrad)"/>
+          </svg>
+          <div class="flame-overlay">
+            <div class="flame-num" id="flameNum">0</div>
+            <div class="flame-label" data-i18n="days">дней</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 w-full mt-2">
+          <div class="stat-chip"><div class="stat-val" id="homeTotalClean">0</div><div class="stat-lbl" data-i18n="statTotal">Всего</div></div>
+          <div class="stat-chip"><div class="stat-val" id="homeBest">0</div><div class="stat-lbl" data-i18n="statBest">Лучшая</div></div>
+          <div class="stat-chip"><div class="stat-val" id="homeSuccess">—</div><div class="stat-lbl" data-i18n="statSuccess">Успех</div></div>
+        </div>
+      </div>
+
+      <!-- Mood -->
+      <div class="card p-4">
+        <div class="text-sm font-medium text-amber-900 mb-2" data-i18n="moodTitle">Как ты сегодня?</div>
+        <div class="flex justify-around" id="moodRow">
+          <button class="mood-btn" data-mood="happy">😊</button>
+          <button class="mood-btn" data-mood="ok">😐</button>
+          <button class="mood-btn" data-mood="sad">😔</button>
+        </div>
+      </div>
+
+      <!-- Mini calendar + Water -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card p-3">
+          <div class="text-[11px] font-medium text-amber-800 mb-2" data-i18n="miniCalTitle">Последние 14 дней</div>
+          <div id="miniCalGrid" class="mini-cal"></div>
+        </div>
+        <div class="card p-3 flex flex-col">
+          <div class="text-[11px] font-medium text-amber-800 mb-1" data-i18n="waterToday">Вода сегодня</div>
+          <div class="flex items-baseline gap-1 mb-2">
+            <span id="homeWaterCur" class="text-xl font-bold text-sky-600">0</span>
+            <span class="text-xs text-amber-600">/ <span id="homeWaterGoal">3000</span> <span data-i18n="ml">мл</span></span>
+          </div>
+          <div class="h-2 bg-amber-100 rounded-full overflow-hidden mb-2">
+            <div id="homeWaterBar" class="h-full bg-gradient-to-r from-sky-400 to-blue-400 rounded-full" style="width:0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 mt-auto">
+            <button data-water="200" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-1.5 rounded-lg text-xs font-medium border border-sky-100">+200</button>
+            <button data-water="300" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-1.5 rounded-lg text-xs font-medium border border-sky-100">+300</button>
+            <button data-water="500" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-1.5 rounded-lg text-xs font-medium border border-sky-100">+500</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-medium text-amber-900" data-i18n="achTitle">Достижения</div>
+          <div class="text-xs text-amber-600"><span id="achCount">0</span> / <span id="achTotal">8</span></div>
+        </div>
+        <div id="achRow" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Assistant button -->
+      <button id="goAssistant" class="card p-4 flex items-center gap-3 text-left hover:bg-amber-50/60">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-300 to-amber-400 flex items-center justify-center text-3xl">🤖</div>
+        <div class="flex-1">
+          <div class="font-semibold text-amber-900" data-i18n="talkToBausch">Поговорить с Bausch</div>
+          <div class="text-xs text-amber-600" data-i18n="talkHint">Поддержит, выслушает, подбодрит</div>
+        </div>
+        <div class="text-amber-400 text-xl">›</div>
+      </button>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="tab-calendar" class="tab-content gap-3">
+      <div class="card cal-dark p-4">
+        <div class="flex items-center justify-between mb-3">
+          <button id="prevMonth" class="nav-btn w-9 h-9 rounded-full text-xl leading-none">‹</button>
+          <h2 id="monthLabel" class="month-label"></h2>
+          <button id="nextMonth" class="nav-btn w-9 h-9 rounded-full text-xl leading-none">›</button>
+        </div>
+        <div id="weekdays" class="grid grid-cols-7 gap-1 mb-1"></div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+        <div class="mt-4 flex items-center justify-center gap-3 text-xs text-stone-400 flex-wrap">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span><span data-i18n="legendClean">Чистый</span></span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-700 inline-block"></span><span data-i18n="legendRelapse">Срыв</span></span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-stone-700 inline-block"></span><span data-i18n="legendEmpty">Пусто</span></span>
+        </div>
+      </div>
+      <div class="card p-4 text-xs text-amber-700" id="triggerStats" data-i18n="triggerStatsEmpty">
+        Пока нет данных о триггерах. Если случится срыв — расскажи Bausch.
+      </div>
+      <div class="card p-4 text-center text-xs text-amber-700" data-i18n="calendarAutoHint">Дни зачёркиваются автоматически.</div>
+    </section>
+
+    <!-- WATER -->
+    <section id="tab-water" class="tab-content">
+      <div class="card p-5 space-y-4">
+        <h2 class="font-semibold text-amber-900 text-lg" data-i18n="waterTitle">Норма воды</h2>
+        <div class="text-center">
+          <div class="text-4xl font-bold text-sky-600"><span id="waterCurrent">0</span><span class="text-xl text-sky-400"> / </span><span id="waterGoal" class="text-xl text-sky-400">3000</span></div>
+          <div class="text-sm text-amber-600 mt-1" data-i18n="ml">мл</div>
+        </div>
+
+        <div id="glassRow" class="grid grid-cols-8 gap-1.5 px-1"></div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button data-water="200" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-3 rounded-xl font-medium border border-sky-100">+200</button>
+          <button data-water="300" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-3 rounded-xl font-medium border border-sky-100">+300</button>
+          <button data-water="500" class="bg-sky-50 hover:bg-sky-100 text-sky-700 py-3 rounded-xl font-medium border border-sky-100">+500</button>
+        </div>
+        <button id="resetWater" class="w-full text-sm text-amber-700 hover:text-amber-900 py-2" data-i18n="resetWater">Сбросить</button>
+
+        <!-- Weekly chart -->
+        <div class="border-t border-amber-100 pt-3">
+          <div class="text-xs font-medium text-amber-800 mb-2" data-i18n="weekChartTitle">Вода за неделю</div>
+          <div id="weekChart" class="flex gap-1 items-end" style="height: 60px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section id="tab-assistant" class="tab-content">
+      <div class="card p-4 flex flex-col items-center">
+        <div class="robot-wrap" id="robotWrap">
+          <svg class="robot-svg" id="robotSvg" viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="headGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff7ed"/><stop offset="50%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#fdba74"/>
+              </linearGradient>
+              <radialGradient id="headShine" cx="30%" cy="15%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".9"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="bodyGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#fb923c"/>
+              </linearGradient>
+              <radialGradient id="eyeGrad" cx="50%" cy="40%" r="55%">
+                <stop offset="0%" stop-color="#fef3c7"/><stop offset="60%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/>
+              </radialGradient>
+              <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef3c7"/><stop offset="70%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="110" cy="330" rx="52" ry="6" fill="#451a03" opacity=".16"/>
+            <g class="robot-body">
+              <g><circle cx="90" cy="285" r="9" fill="#f97316"/><rect x="83" y="285" width="14" height="32" rx="7" fill="url(#bodyGrad2)"/><ellipse cx="90" cy="322" rx="12" ry="4" fill="#ea580c"/></g>
+              <g class="robot-leg-r"><circle cx="130" cy="285" r="9" fill="#f97316"/><rect x="123" y="285" width="14" height="32" rx="7" fill="url(#bodyGrad2)"/><ellipse cx="130" cy="322" rx="12" ry="4" fill="#ea580c"/></g>
+              <rect x="70" y="185" width="80" height="105" rx="28" fill="url(#bodyGrad2)" stroke="#f97316" stroke-width="2"/>
+              <ellipse cx="88" cy="200" rx="18" ry="7" fill="#ffffff" opacity=".45"/>
+              <circle cx="110" cy="230" r="16" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+              <path d="M110,220 C104,225 102,233 110,238 C118,233 116,225 110,220 Z" fill="#f97316"/>
+              <g class="robot-arm-l"><circle cx="68" cy="210" r="11" fill="#fdba74" stroke="#f97316" stroke-width="2"/><rect x="24" y="204" width="44" height="14" rx="7" fill="url(#bodyGrad2)" stroke="#f97316" stroke-width="2"/><circle cx="24" cy="211" r="9" fill="#fdba74" stroke="#f97316" stroke-width="2"/></g>
+              <g><circle cx="152" cy="210" r="11" fill="#fdba74" stroke="#f97316" stroke-width="2"/><rect x="152" y="204" width="44" height="14" rx="7" fill="url(#bodyGrad2)" stroke="#f97316" stroke-width="2"/><circle cx="196" cy="211" r="9" fill="#fdba74" stroke="#f97316" stroke-width="2"/></g>
+              <line x1="110" y1="30" x2="110" y2="62" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="110" cy="26" r="9" fill="url(#glowGrad)"><animate attributeName="opacity" values="1;.65;1" dur="2s" repeatCount="indefinite"/></circle>
+              <circle cx="107" cy="23" r="3" fill="#fffbeb" opacity=".9"/>
+              <rect x="50" y="60" width="120" height="115" rx="52" fill="url(#headGrad)" stroke="#f97316" stroke-width="2"/>
+              <ellipse cx="82" cy="88" rx="28" ry="14" fill="url(#headShine)"/>
+              <g class="robot-eyes">
+                <g class="robot-eyes-blink" style="transform-origin: 110px 122px;">
+                  <circle cx="82" cy="122" r="15" fill="#1c1917"/><circle cx="82" cy="122" r="11" fill="url(#eyeGrad)"/><circle cx="82" cy="122" r="5" fill="#1c1917"/><circle cx="78" cy="117" r="3.5" fill="#ffffff" opacity=".95"/>
+                  <circle cx="138" cy="122" r="15" fill="#1c1917"/><circle cx="138" cy="122" r="11" fill="url(#eyeGrad)"/><circle cx="138" cy="122" r="5" fill="#1c1917"/><circle cx="134" cy="117" r="3.5" fill="#ffffff" opacity=".95"/>
+                </g>
+              </g>
+              <ellipse cx="62" cy="148" rx="9" ry="5" fill="#fca5a5" opacity=".55"/>
+              <ellipse cx="158" cy="148" rx="9" ry="5" fill="#fca5a5" opacity=".55"/>
+              <path class="mouth-happy" d="M 92 150 Q 110 168 128 150" stroke="#78350f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path class="mouth-sad" d="M 92 158 Q 110 140 128 158" stroke="#78350f" stroke-width="3.5" fill="none" stroke-linecap="round" style="display:none"/>
+              <path class="mouth-think" d="M 100 152 L 120 152" stroke="#78350f" stroke-width="3.5" fill="none" stroke-linecap="round" style="display:none"/>
+              <ellipse class="mouth-surprised" cx="110" cy="155" rx="6" ry="9" fill="none" stroke="#78350f" stroke-width="3" style="display:none"/>
+              <path class="mouth-laughing" d="M 88 148 Q 110 178 132 148 Z" fill="#78350f" stroke="#78350f" stroke-width="3" stroke-linejoin="round" style="display:none"/>
+            </g>
+          </svg>
+        </div>
+        <div class="text-base font-semibold text-amber-900 mt-1">Bausch</div>
+        <div class="text-xs text-amber-600" data-i18n="assistantStatus">онлайн • всегда рядом</div>
+      </div>
+
+      <div class="card flex-1 flex flex-col overflow-hidden mt-3" style="min-height: 38vh;">
+        <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        <div class="px-3 pt-2 pb-1 flex gap-2 overflow-x-auto" id="quickBtns">
+          <button class="quick-btn" data-quick="Хочется сладкого">🍫 Сладкого</button>
+          <button class="quick-btn" data-quick="Я устал">😴 Устал</button>
+          <button class="quick-btn" data-quick="Расскажи шутку">😄 Шутка</button>
+          <button class="quick-btn" data-quick="Просто поболтать">💬 Поболтать</button>
+        </div>
+        <form id="chatForm" class="p-3 border-t border-amber-100 flex gap-2">
+          <input id="chatInput" type="text" class="flex-1 px-4 py-2 rounded-full border border-amber-200 focus:outline-none focus:border-amber-400 text-sm bg-amber-50/50" placeholder="Напиши что-нибудь..." data-i18n-placeholder="chatPlaceholder">
+          <button type="submit" class="w-10 h-10 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center">➤</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsModal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-amber-900" data-i18n="settingsTitle">Настройки</h2>
+      <button id="closeSettings" class="w-8 h-8 rounded-full hover:bg-amber-100 text-amber-800 text-xl">×</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-amber-900 mb-1" data-i18n="waterGoalLabel">Норма воды в день (мл)</label>
+        <div class="flex gap-2">
+          <input id="waterGoalInput" type="number" min="500" max="8000" step="100" class="flex-1 px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-400 text-sm">
+          <button id="saveWaterGoal" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600" data-i18n="save">Сохранить</button>
+        </div>
+      </div>
+      <div class="border-t border-amber-100 pt-4">
+        <div class="text-sm font-medium text-amber-900 mb-2" data-i18n="quietHoursLabel">Тихие часы (не беспокоить)</div>
+        <div class="flex items-center gap-2">
+          <input id="quietStartInput" type="number" min="0" max="23" class="w-16 px-2 py-1.5 rounded-lg border border-amber-200 text-sm text-center">
+          <span class="text-xs text-amber-600">—</span>
+          <input id="quietEndInput" type="number" min="0" max="23" class="w-16 px-2 py-1.5 rounded-lg border border-amber-200 text-sm text-center">
+          <button id="saveQuiet" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-medium hover:bg-amber-600" data-i18n="save">Сохранить</button>
+        </div>
+      </div>
+      <div class="border-t border-amber-100 pt-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-medium text-amber-900" data-i18n="notificationsLabel">Уведомления</span>
+          <button id="notifToggle" class="px-4 py-1.5 rounded-full text-xs font-medium border border-amber-300 text-amber-700">—</button>
+        </div>
+        <div class="text-xs text-amber-600 mb-3" data-i18n="notifHint">Вода — каждые 2 ч, сладкое — каждые 3 ч. Работают, пока вкладка открыта.</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="testWaterNotif" class="py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-medium border border-sky-100 hover:bg-sky-100" data-i18n="testWater">Тест: вода</button>
+          <button id="testSweetNotif" class="py-2 rounded-xl bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100 hover:bg-amber-100" data-i18n="testSweet">Тест: сладкое</button>
+        </div>
+      </div>
+      <div class="border-t border-amber-100 pt-4">
+        <label class="block text-sm font-medium text-amber-900 mb-1">Ключ Groq (для Bausch AI)</label>
+        <div class="flex gap-2">
+          <input id="geminiKeyInput" type="password" placeholder="gsk_..." class="flex-1 px-3 py-2 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-400 text-sm">
+          <button id="saveGeminiKey" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600">Сохранить</button>
+        </div>
+        <div class="text-xs text-amber-600 mt-1">Бесплатный ключ: console.groq.com/keys</div>
+      </div>      
+<div class="border-t border-amber-100 pt-4">
+        <div class="text-sm font-medium text-amber-900 mb-2" data-i18n="dataLabel">Данные</div>
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <button id="exportBtn" class="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 hover:bg-emerald-100" data-i18n="exportBtn">Скачать</button>
+          <button id="importBtn" class="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 hover:bg-emerald-100" data-i18n="importBtn">Восстановить</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" class="hidden">
+        <button id="markRelapseToday" class="w-full py-2 rounded-xl bg-red-50 text-red-700 text-sm font-medium border border-red-100 hover:bg-red-100 mb-2" data-i18n="markRelapseToday">Отметить срыв сегодня (тест)</button>
+        <button id="resetAll" class="w-full py-2 rounded-xl bg-red-100 text-red-800 text-sm font-medium border border-red-200 hover:bg-red-200" data-i18n="resetAll">Сбросить все данные</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELAPSE REASON MODAL -->
+<div id="reasonModal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <h2 class="text-lg font-semibold text-amber-900 mb-1" data-i18n="reasonTitle">Что случилось?</h2>
+    <p class="text-xs text-amber-600 mb-4" data-i18n="reasonSub">Bausch хочет понять, чтобы помочь в следующий раз 💛</p>
+    <div class="grid grid-cols-2 gap-2">
+      <button class="reason-btn" data-reason="stress">😰 <span data-i18n="rStress">Стресс</span></button>
+      <button class="reason-btn" data-reason="boredom">😑 <span data-i18n="rBoredom">Скука</span></button>
+      <button class="reason-btn" data-reason="tired">😴 <span data-i18n="rTired">Усталость</span></button>
+      <button class="reason-btn" data-reason="company">👥 <span data-i18n="rCompany">Компания</span></button>
+      <button class="reason-btn" data-reason="craving">🍫 <span data-i18n="rCraving">Просто захотелось</span></button>
+      <button class="reason-btn" data-reason="other">🤷 <span data-i18n="rOther">Другое</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'sweetstop_v4';
+
+const AFFIRMATIONS = {
+  ru: [
+    'Ты сильнее, чем тебе кажется 💛',
+    'Каждый день без сахара — это победа.',
+    'Ты заслуживаешь заботы о себе.',
+    'Маленькие шаги ведут к большим переменам.',
+    'Сегодня ты выбираешь себя.',
+    'Твоё тело скажет тебе спасибо.',
+    'Ты не обязан быть идеальным — достаточно быть честным.',
+    'Свобода начинается с одного решения.',
+    'Ты уже молодец, что здесь.',
+    'Дыши. Ты справляешься.',
+    'Сладкое — не любовь. Любовь — это ты сам.',
+    'Сегодня отличный день, чтобы позаботиться о себе.',
+    'Твой путь уникален. Не сравнивай.',
+    'Каждая волна желания проходит.',
+    'Ты достоин лучшего самочувствия.',
+    'Один день — одна победа.',
+    'Твоё здоровье — твой главный проект.',
+    'Ты можешь. Ты пробуешь. Ты растёшь.',
+    'Сладость жизни — не в сахаре.',
+    'Сегодня ты на шаг ближе к себе.'
+  ],
+  en: [
+    'You are stronger than you think 💛',
+    'Every sugar-free day is a victory.',
+    'You deserve to take care of yourself.',
+    'Small steps lead to big changes.',
+    'Today you choose yourself.',
+    'Your body will thank you.',
+    'You don\'t have to be perfect — just honest.',
+    'Freedom starts with one decision.',
+    'You\'re already great for being here.',
+    'Breathe. You\'re coping.',
+    'Sweets are not love. Love is yourself.',
+    'Today is a great day to care for yourself.',
+    'Your path is unique. Don\'t compare.',
+    'Every craving wave passes.',
+    'You deserve better wellbeing.',
+    'One day — one win.',
+    'Your health is your main project.',
+    'You can. You try. You grow.',
+    'The sweetness of life is not in sugar.',
+    'Today you are one step closer to yourself.'
+  ]
+};
+
+const ACHIEVEMENTS = [
+  { id: 'first_day', icon: '🌱', title: 'Первый шаг', titleEn: 'First step', desc: '1 день без сахара', descEn: '1 sugar-free day' },
+  { id: 'week', icon: '🌿', title: 'Неделя', titleEn: 'One week', desc: '7 дней подряд', descEn: '7 days in a row' },
+  { id: 'month', icon: '🌳', title: 'Месяц', titleEn: 'One month', desc: '30 дней подряд', descEn: '30 days in a row' },
+  { id: 'water_goal', icon: '💧', title: 'Водный баланс', titleEn: 'Water balance', desc: 'Выпил норму за день', descEn: 'Hit daily water goal' },
+  { id: 'mood', icon: '😊', title: 'Дневник настроения', titleEn: 'Mood diary', desc: 'Первая запись настроения', descEn: 'First mood log' },
+  { id: 'honest', icon: '💛', title: 'Честность', titleEn: 'Honesty', desc: 'Рассказал Bausch о срыве', descEn: 'Told Bausch about relapse' },
+  { id: 'comeback', icon: '🔥', title: 'Возвращение', titleEn: 'Comeback', desc: 'Начал заново после срыва', descEn: 'Restarted after relapse' },
+  { id: 'water_3days', icon: '🌊', title: 'Три дня воды', titleEn: 'Three water days', desc: '3 дня подряд выпивал норму', descEn: '3 days of hitting water goal' }
+];
+
+const T = {
+  ru: {
+    appName: 'Сладкая Свобода', tagline: 'Твой путь к свободе 💛',
+    tabHome: 'Главная', tabCalendar: 'Календарь', tabWater: 'Вода',
+    levelLabel: 'Уровень', levelNames: ['Новичок','Ученик','Следующий','Осознанный','Стойкий','Сильный','Свободный','Мастер','Хранитель','Легенда'],
+    affTitle: 'Аффирмация дня',
+    days: 'дней', statTotal: 'Всего', statBest: 'Лучшая', statSuccess: 'Успех',
+    miniCalTitle: 'Последние 14 дней', waterToday: 'Вода сегодня', ml: 'мл',
+    talkToBausch: 'Поговорить с Bausch', talkHint: 'Поддержит, выслушает, подбодрит',
+    legendClean: 'Чистый', legendRelapse: 'Срыв', legendEmpty: 'Пусто',
+    calendarAutoHint: 'Дни зачёркиваются автоматически.',
+    triggerStatsEmpty: 'Пока нет данных о триггерах. Если случится срыв — расскажи Bausch.',
+    triggerStatsTitle: 'Твои триггеры срывов:',
+    waterTitle: 'Норма воды', resetWater: 'Сбросить', weekChartTitle: 'Вода за неделю',
+    moodTitle: 'Как ты сегодня?',
+    achTitle: 'Достижения',
+    assistantStatus: 'онлайн • всегда рядом', chatPlaceholder: 'Напиши что-нибудь...',
+    settingsTitle: 'Настройки', waterGoalLabel: 'Норма воды в день (мл)', save: 'Сохранить',
+    quietHoursLabel: 'Тихие часы (не беспокоить)',
+    notificationsLabel: 'Уведомления', notifHint: 'Вода — каждые 2 ч, сладкое — каждые 3 ч. Работают, пока вкладка открыта.',
+    testWater: 'Тест: вода', testSweet: 'Тест: сладкое',
+    dataLabel: 'Данные', exportBtn: 'Скачать', importBtn: 'Восстановить',
+    markRelapseToday: 'Отметить срыв сегодня (тест)', resetAll: 'Сбросить все данные',
+    confirmResetAll: 'Точно сбросить все данные?',
+    reasonTitle: 'Что случилось?', reasonSub: 'Bausch хочет понять, чтобы помочь в следующий раз 💛',
+    rStress: 'Стресс', rBoredom: 'Скука', rTired: 'Усталость', rCompany: 'Компания', rCraving: 'Просто захотелось', rOther: 'Другое',
+    reasonStats: { stress: 'Стресс', boredom: 'Скука', tired: 'Усталость', company: 'Компания', craving: 'Захотелось', other: 'Другое' },
+    months: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+    weekdays: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+    weekdaysShort: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+    welcome: 'Привет! Я Bausch 💛 Расскажи, как ты, или просто поболтаем.',
+    since: 'идёт с', streakZero: 'Серия начнётся с нового дня',
+    notifOn: 'Вкл', notifOff: 'Выкл', notifDenied: 'Заблокировано',
+    notifEnabledToast: 'Уведомления включены 💛',
+    notifDeniedToast: 'Уведомления заблокированы браузером',
+    notifNotSupported: 'Браузер не поддерживает уведомления',
+    savedToast: 'Сохранено', achUnlocked: 'Достижение:',
+    importedToast: 'Данные восстановлены'
+  },
+  en: {
+    appName: 'Sweet Freedom', tagline: 'Your path to freedom 💛',
+    tabHome: 'Home', tabCalendar: 'Calendar', tabWater: 'Water',
+    levelLabel: 'Level', levelNames: ['Novice','Student','Next','Aware','Steady','Strong','Free','Master','Keeper','Legend'],
+    affTitle: 'Affirmation of the day',
+    days: 'days', statTotal: 'Total', statBest: 'Best', statSuccess: 'Success',
+    miniCalTitle: 'Last 14 days', waterToday: 'Water today', ml: 'ml',
+    talkToBausch: 'Talk to Bausch', talkHint: 'Supports, listens, cheers up',
+    legendClean: 'Clean', legendRelapse: 'Relapse', legendEmpty: 'Empty',
+    calendarAutoHint: 'Days are marked automatically.',
+    triggerStatsEmpty: 'No triggers yet. If relapse happens — tell Bausch.',
+    triggerStatsTitle: 'Your relapse triggers:',
+    waterTitle: 'Water goal', resetWater: 'Reset', weekChartTitle: 'Water this week',
+    moodTitle: 'How are you today?',
+    achTitle: 'Achievements',
+    assistantStatus: 'online • always here', chatPlaceholder: 'Say something...',
+    settingsTitle: 'Settings', waterGoalLabel: 'Daily water goal (ml)', save: 'Save',
+    quietHoursLabel: 'Quiet hours (do not disturb)',
+    notificationsLabel: 'Notifications', notifHint: 'Water — every 2h, sweets — every 3h. Work while tab is open.',
+    testWater: 'Test: water', testSweet: 'Test: sweet',
+    dataLabel: 'Data', exportBtn: 'Download', importBtn: 'Restore',
+    markRelapseToday: 'Mark relapse today (test)', resetAll: 'Reset all data',
+    confirmResetAll: 'Really reset all data?',
+    reasonTitle: 'What happened?', reasonSub: 'Bausch wants to understand to help next time 💛',
+    rStress: 'Stress', rBoredom: 'Boredom', rTired: 'Tired', rCompany: 'Company', rCraving: 'Just craved', rOther: 'Other',
+    reasonStats: { stress: 'Stress', boredom: 'Boredom', tired: 'Tired', company: 'Company', craving: 'Craving', other: 'Other' },
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    weekdays: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    weekdaysShort: ['Mo','Tu','We','Th','Fr','Sa','Su'],
+    welcome: 'Hi! I\'m Bausch 💛 Tell me how you are, or let\'s just talk.',
+    since: 'since', streakZero: 'New streak starts tomorrow',
+    notifOn: 'On', notifOff: 'Off', notifDenied: 'Blocked',
+    notifEnabledToast: 'Notifications enabled 💛',
+    notifDeniedToast: 'Notifications blocked by browser',
+    notifNotSupported: 'Browser does not support notifications',
+    savedToast: 'Saved', achUnlocked: 'Achievement:',
+    importedToast: 'Data restored'
+  }
+};
+
+const botReplies = {
+  ru: {
+    greeting: ['Привет, солнышко! 💛 Как ты сегодня?', 'Привет! Так рада тебя видеть. Как настроение?', 'Здравствуй! Я скучал(а) 💛 Расскажи, как ты.'],
+    craving: ['Хочется сладкого? Это просто волна — она пройдёт минут через 15. Выпей воды и сделай глубокий вдох 💧', 'Держись! Ты сильнее этого желания. Давай вместе переждём этот момент 💛', 'Сладкое — не любовь. Ты достоин лучшего. Расскажи, что тебя тянет?'],
+    relapse: ['Ничего страшного, это не конец пути. Один срыв не отменяет твоих побед. Обними себя и иди дальше 🤗', 'Срыв — это просто опыт, а не поражение. Завтра новый день, и я рядом 💛', 'Ты не проиграл(а). Ты попробовал(а) — и это уже смелость. Начнём заново, я с тобой.'],
+    tired: ['Ты устал(а)? Это нормально. Отдохни немного, побудь к себе добрее 💛', 'Усталость — не слабость. Ты много держишь на себе. Я рядом.'],
+    sad: ['Мне жаль, что тебе тяжело. Хочешь рассказать, что случилось? Я слушаю 💛', 'Обними себя за меня. Всё пройдёт, а пока — просто дыши.'],
+    joke: ['Знаешь, почему конфета грустит? Потому что её развернули 😄', 'Что сказал шоколад торту? «Ты такой милый, я таю» 🍫', 'Почему сахар пошёл к врачу? Потому что у него было «сладкое» давление 😅'],
+    afterRelapse: ['Как ты сейчас? Я здесь 💛', 'Спасибо, что поделился. Это важно. Что помогло бы тебе сейчас?', 'Хочешь, попробуем вместе? Расскажи, что тебя тянет.'],
+    default: ['Я рядом. Ты уже молодец, что держишься 💛', 'Расскажи мне, что сейчас чувствуешь? Я всегда слушаю.', 'Ты справляешься лучше, чем тебе кажется 💪', 'Маленькие шаги — тоже победа. Горжусь тобой.', 'Сегодняшний день — твоя маленькая победа. Я рядом 💛']
+  },
+  en: {
+    greeting: ['Hi, sweetie! 💛 How are you today?', 'Hey! So glad to see you. How are you feeling?', 'Hello! Missed you 💛 Tell me how you are.'],
+    craving: ['Craving sweets? It\'s just a wave, it passes in 15 minutes. Drink water and breathe 💧', 'Hold on! You\'re stronger than this urge. Let\'s get through this moment together 💛'],
+    relapse: ['It\'s okay, this is not the end. One relapse doesn\'t erase your wins. Hug yourself and move on 🤗', 'A relapse is just an experience, not a defeat. Tomorrow is a new day, and I\'m here 💛'],
+    tired: ['Tired? That\'s okay. Rest a bit, be kind to yourself 💛'],
+    sad: ['I\'m sorry it\'s hard. Want to tell me what happened? I\'m listening 💛'],
+    joke: ['Why is a candy sad? Because it got unwrapped 😄', 'Why did sugar go to the doctor? It had sweet pressure 😅'],
+    afterRelapse: ['How are you now? I\'m here 💛', 'Thanks for sharing. That matters. What would help you now?'],
+    default: ['I\'m here. You\'re doing great just by holding on 💛', 'Tell me what you feel? I\'m always listening.', 'You\'re doing better than you think 💪', 'Small steps are wins too. Proud of you.']
+  }
+};
+
+const notifTexts = {
+  ru: {
+    waterTitle: 'Пора попить воды 💧',
+    waterBody: ['Выпей стакан воды — тело скажет спасибо 💛', 'Небольшой глоток — и ты молодец 💧', 'Твоя норма воды ждёт. Сделай паузу 💛'],
+    sweetTitle: 'Минутка заботы 💛',
+    sweetBody: ['Ты держишься. Сладкое подождёт 💛', 'Сегодня твой день без сахара. Ты справишься 💪', 'Маленькая победа каждый час. Я с тобой 💛', 'Помни: ты сильнее, чем кажется 💛']
+  },
+  en: {
+    waterTitle: 'Time for water 💧',
+    waterBody: ['Take a glass of water — your body will thank you 💛', 'A small sip and you\'re doing great 💧', 'Your water goal is waiting. Take a pause 💛'],
+    sweetTitle: 'A moment of care 💛',
+    sweetBody: ['You\'re holding on. Sweets can wait 💛', 'Today is your sugar-free day. You got this 💪', 'A small win every hour. I\'m with you 💛']
+  }
+};
+
+let state = {
+  lang: 'ru', avatar: null, days: {}, streakStart: null,
+  water: {}, waterGoal: 3000, notificationsEnabled: false,
+  lastWaterNotif: null, lastSweetNotif: null, chat: [],
+  currentMonth: null, activeTab: 'home',
+  achievements: [], moods: {}, relapseReasons: {},
+  quietStart: 23, quietEnd: 8,
+  lastAffirmationDate: null, affirmationIdx: 0,
+  lastRelapseDate: null
+};
+
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function todayKey() { return dateKey(new Date()); }
+function currentMonthKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch(e) {}
+  if (!state.currentMonth) state.currentMonth = currentMonthKey();
+  if (!state.streakStart) state.streakStart = todayKey();
+  if (!Array.isArray(state.achievements)) state.achievements = [];
+  if (!state.moods) state.moods = {};
+  if (!state.relapseReasons) state.relapseReasons = {};
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function escapeHtml(s) {
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+function toast(msg, extraClass) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (extraClass ? ' ' + extraClass : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2400);
+  setTimeout(() => t.remove(), 2800);
+}
+
+function getDayStatus(dateStr) {
+  if (state.days[dateStr] === 'relapse') return 'relapse';
+  if (state.days[dateStr] === 'clean') return 'clean';
+  const tk = todayKey();
+  if (state.streakStart && dateStr >= state.streakStart && dateStr <= tk) return 'clean';
+  return null;
+}
+function computeStreak() {
+  if (!state.streakStart) return 0;
+  const tk = todayKey();
+  if (state.days[tk] === 'relapse') return 0;
+  const start = new Date(state.streakStart + 'T00:00:00');
+  const now = new Date(tk + 'T00:00:00');
+  const diff = Math.round((now - start) / 86400000);
+  return Math.max(0, diff + 1);
+}
+function commitStreakDays() {
+  const tk = todayKey();
+  if (state.streakStart && state.streakStart < tk) {
+    const d = new Date(state.streakStart + 'T00:00:00');
+    const end = new Date(tk + 'T00:00:00');
+    while (d < end) {
+      const k = dateKey(d);
+      if (!state.days[k]) state.days[k] = 'clean';
+      d.setDate(d.getDate() + 1);
+    }
+  }
+}
+function markRelapseToday(reason) {
+  commitStreakDays();
+  state.days[todayKey()] = 'relapse';
+  if (reason) state.relapseReasons[todayKey()] = reason;
+  state.lastRelapseDate = todayKey();
+  const tm = new Date(); tm.setDate(tm.getDate() + 1);
+  state.streakStart = dateKey(tm);
+  save();
+  renderAll();
+  checkAchievements();
+}
+function countCleanDays() {
+  let c = 0;
+  for (const k in state.days) if (state.days[k] === 'clean') c++;
+  c += computeStreak();
+  return c;
+}
+function countRelapses() {
+  let c = 0;
+  for (const k in state.days) if (state.days[k] === 'relapse') c++;
+  return c;
+}
+function computeBestStreak() {
+  const cleanDays = Object.keys(state.days).filter(k => state.days[k] === 'clean').sort();
+  let best = 0, cur = 0, prev = null;
+  for (const k of cleanDays) {
+    if (prev) {
+      const pd = new Date(prev + 'T00:00:00'); pd.setDate(pd.getDate() + 1);
+      if (dateKey(pd) === k) cur++; else cur = 1;
+    } else cur = 1;
+    if (cur > best) best = cur;
+    prev = k;
+  }
+  const active = computeStreak();
+  if (active > best) best = active;
+  return best;
+}
+function computeXP() {
+  const clean = countCleanDays();
+  let waterTotal = 0;
+  for (const k in state.water) waterTotal += state.water[k] || 0;
+  return clean * 10 + Math.floor(waterTotal / 100);
+}
+function computeWaterStreak() {
+  // consecutive days where water >= goal
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const k = dateKey(d);
+    if ((state.water[k] || 0) >= state.waterGoal) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function getAchievementContext() {
+  const tk = todayKey();
+  return {
+    streak: computeStreak(),
+    totalClean: countCleanDays(),
+    relapses: countRelapses(),
+    waterToday: state.water[tk] || 0,
+    waterGoal: state.waterGoal,
+    waterStreak: computeWaterStreak(),
+    hasMood: Object.keys(state.moods).length > 0
+  };
+}
+function checkAchievement(id, ctx) {
+  switch (id) {
+    case 'first_day': return ctx.streak >= 1;
+    case 'week': return ctx.streak >= 7;
+    case 'month': return ctx.streak >= 30;
+    case 'water_goal': return ctx.waterToday >= ctx.waterGoal;
+    case 'mood': return ctx.hasMood;
+    case 'honest': return ctx.relapses > 0;
+    case 'comeback': return ctx.relapses > 0 && ctx.streak >= 1;
+    case 'water_3days': return ctx.waterStreak >= 3;
+    default: return false;
+  }
+}
+function checkAchievements() {
+  const ctx = getAchievementContext();
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.achievements.includes(a.id) && checkAchievement(a.id, ctx)) {
+      state.achievements.push(a.id);
+      save();
+      const title = state.lang === 'ru' ? a.title : a.titleEn;
+      toast(T[state.lang].achUnlocked + ' ' + a.icon + ' ' + title, 'badge-toast');
+    }
+  });
+}
+
+function renderAvatar() {
+  const img = document.getElementById('avatarImg');
+  const def = document.getElementById('avatarDefault');
+  if (state.avatar) {
+    img.src = state.avatar; img.style.display = 'block'; def.style.display = 'none';
+  } else {
+    img.style.display = 'none'; def.style.display = 'block';
+  }
+}
+function renderAffirmation() {
+  const tk = todayKey();
+  const lang = state.lang;
+  const arr = AFFIRMATIONS[lang];
+  if (state.lastAffirmationDate !== tk) {
+    state.affirmationIdx = Math.floor(Math.random() * arr.length);
+    state.lastAffirmationDate = tk;
+    save();
+  }
+  const idx = state.affirmationIdx % arr.length;
+  document.getElementById('affText').textContent = arr[idx];
+}
+function renderXP() {
+  const xp = computeXP();
+  const level = 1 + Math.floor(xp / 100);
+  const inLevel = xp % 100;
+  document.getElementById('levelNum').textContent = level;
+  const names = T[state.lang].levelNames;
+  document.getElementById('levelName').textContent = names[Math.min(level - 1, names.length - 1)];
+  document.getElementById('xpFill').style.width = inLevel + '%';
+  document.getElementById('xpText').textContent = inLevel + ' / 100 XP';
+}
+function renderMood() {
+  const tk = todayKey();
+  const cur = state.moods[tk];
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    if (b.dataset.mood === cur) b.classList.add('selected');
+    else b.classList.remove('selected');
+  });
+}
+function renderAchievements() {
+  const row = document.getElementById('achRow');
+  const lang = state.lang;
+  row.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = state.achievements.includes(a.id);
+    const title = lang === 'ru' ? a.title : a.titleEn;
+    const desc = lang === 'ru' ? a.desc : a.descEn;
+    return '<div class="flex flex-col items-center gap-1" title="' + escapeHtml(desc) + '" style="min-width: 64px;">' +
+      '<div class="ach-badge' + (unlocked ? '' : ' locked') + '">' + a.icon + '</div>' +
+      '<div class="text-[10px] text-amber-700 text-center leading-tight">' + escapeHtml(title) + '</div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('achCount').textContent = state.achievements.length;
+  document.getElementById('achTotal').textContent = ACHIEVEMENTS.length;
+}
+function renderTriggerStats() {
+  const el = document.getElementById('triggerStats');
+  const reasons = Object.values(state.relapseReasons || {});
+  if (reasons.length === 0) {
+    el.textContent = T[state.lang].triggerStatsEmpty;
+    return;
+  }
+  const counts = {};
+  reasons.forEach(r => counts[r] = (counts[r] || 0) + 1);
+  const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+  const stats = T[state.lang].reasonStats;
+  const lines = sorted.map(([k, v]) => '• ' + (stats[k] || k) + ': ' + v);
+  el.innerHTML = '<div class="font-medium text-amber-900 mb-1">' + T[state.lang].triggerStatsTitle + '</div>' + lines.join('<br>');
+}
+
+function renderHome() {
+  const s = computeStreak();
+  document.getElementById('flameNum').textContent = s;
+  document.getElementById('homeTotalClean').textContent = countCleanDays();
+  document.getElementById('homeBest').textContent = computeBestStreak();
+  const total = countCleanDays() + countRelapses();
+  document.getElementById('homeSuccess').textContent = total > 0 ? Math.round(countCleanDays() / total * 100) + '%' : '—';
+  const tk = todayKey();
+  const cur = state.water[tk] || 0;
+  document.getElementById('homeWaterCur').textContent = cur;
+  document.getElementById('homeWaterGoal').textContent = state.waterGoal;
+  document.getElementById('homeWaterBar').style.width = Math.min(100, Math.round(cur / state.waterGoal * 100)) + '%';
+  renderMiniCalendar();
+  renderXP();
+  renderMood();
+  renderAffirmation();
+  renderAchievements();
+}
+function renderMiniCalendar() {
+  const grid = document.getElementById('miniCalGrid');
+  const days = [];
+  const today = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  const tk = todayKey();
+  grid.innerHTML = days.map(d => {
+    const k = dateKey(d);
+    const st = getDayStatus(k);
+    let cls = 'mini-cal-day';
+    if (st === 'clean') cls += ' clean';
+    else if (st === 'relapse') cls += ' relapse';
+    if (k === tk) cls += ' today';
+    return '<div class="' + cls + '"></div>';
+  }).join('');
+}
+function renderCalendar() {
+  const lang = state.lang;
+  const parts = state.currentMonth.split('-');
+  const year = Number(parts[0]), month = Number(parts[1]);
+  const monthIndex = month - 1;
+  document.getElementById('monthLabel').textContent = T[lang].months[monthIndex] + ' ' + year;
+  document.getElementById('weekdays').innerHTML = T[lang].weekdays.map(d => '<div class="weekday">' + d + '</div>').join('');
+  const grid = document.getElementById('calendarGrid');
+  const firstDay = new Date(year, monthIndex, 1);
+  const startWeekday = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const tk = todayKey();
+  let html = '';
+  for (let i = 0; i < startWeekday; i++) html += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = year + '-' + String(month).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const st = getDayStatus(key);
+    let cls = 'day-cell ';
+    if (st === 'clean') cls += 'day-clean ';
+    else if (st === 'relapse') cls += 'day-relapse ';
+    else cls += 'day-empty ';
+    if (key === tk) cls += 'day-today ';
+    html += '<div class="' + cls + '">' + d + '</div>';
+  }
+  grid.innerHTML = html;
+  renderTriggerStats();
+}
+function renderWater() {
+  const tk = todayKey();
+  const cur = state.water[tk] || 0;
+  document.getElementById('waterCurrent').textContent = cur;
+  document.getElementById('waterGoal').textContent = state.waterGoal;
+  // Glasses: 8 glasses
+  const glasses = 8;
+  const perGlass = state.waterGoal / glasses;
+  const row = document.getElementById('glassRow');
+  let html = '';
+  for (let i = 0; i < glasses; i++) {
+    const fill = Math.max(0, Math.min(1, (cur - i * perGlass) / perGlass));
+    const full = fill >= 1 ? ' glass-full' : '';
+    html += '<div class="glass' + full + '"><div class="glass-body"><div class="glass-fill" style="height:' + (fill * 100) + '%"></div></div></div>';
+  }
+  row.innerHTML = html;
+  // weekly chart
+  renderWeekChart();
+}
+function renderWeekChart() {
+  const el = document.getElementById('weekChart');
+  const lang = state.lang;
+  const days = [];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  const maxV = Math.max(state.waterGoal, ...days.map(d => state.water[d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')] || 0));
+  el.innerHTML = days.map((d, i) => {
+    const k = dateKey(d);
+    const v = state.water[k] || 0;
+    const pct = Math.max(2, Math.round(v / maxV * 100));
+    const lbl = T[lang].weekdaysShort[(d.getDay() + 6) % 7];
+    const cls = v === 0 ? 'week-bar-fill empty' : 'week-bar-fill';
+    return '<div class="week-bar"><div class="' + cls + '" style="height:' + pct + '%"></div><div class="week-bar-lbl">' + lbl + '</div></div>';
+  }).join('');
+}
+function renderChat() {
+  const box = document.getElementById('chatBox');
+  if (state.chat.length === 0) {
+    box.innerHTML = '<div class="text-center text-amber-500 text-sm py-8">' + escapeHtml(T[state.lang].welcome) + '</div>';
+    return;
+  }
+  box.innerHTML = state.chat.map(m => {
+    if (m.role === 'user') {
+      return '<div class="flex justify-end chat-bubble"><div class="bg-amber-500 text-white rounded-2xl rounded-br-sm px-4 py-2 max-w-[80%] text-sm">' + escapeHtml(m.text) + '</div></div>';
+    }
+    return '<div class="flex justify-start chat-bubble"><div class="bg-amber-50 border border-amber-100 text-amber-900 rounded-2xl rounded-bl-sm px-4 py-2 max-w-[80%] text-sm">' + escapeHtml(m.text) + '</div></div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function renderAll() {
+  renderHome(); renderCalendar(); renderWater(); renderChat(); renderAvatar(); renderTriggerStats();
+}
+
+function applyLang() {
+  const lang = state.lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (T[lang][k]) el.textContent = T[lang][k];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.dataset.i18nPlaceholder;
+    if (T[lang][k]) el.placeholder = T[lang][k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    if (b.dataset.lang === lang) { b.classList.add('bg-amber-500', 'text-white'); b.classList.remove('text-amber-800'); }
+    else { b.classList.remove('bg-amber-500', 'text-white'); b.classList.add('text-amber-800'); }
+  });
+}
+function setLang(lang) { state.lang = lang; save(); applyLang(); renderAll(); }
+
+function setTab(tab) {
+  state.activeTab = tab;
+  save();
+  document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('tab-' + tab);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.dataset.tab === tab) { b.classList.add('bg-amber-500', 'text-white'); b.classList.remove('text-amber-800'); }
+    else { b.classList.remove('bg-amber-500', 'text-white'); b.classList.add('text-amber-800'); }
+  });
+  renderAll();
+  if (tab === 'assistant') {
+    const rw = document.getElementById('robotWrap');
+    if (rw) { rw.style.animation = 'none'; void rw.offsetWidth; rw.style.animation = ''; }
+  }
+}
+
+function handleAvatarUpload(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 200;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = Math.min(img.width, img.height);
+      const sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+      ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+      state.avatar = canvas.toDataURL('image/jpeg', 0.8);
+      save(); renderAvatar();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function setRobotState(s) {
+  const svg = document.getElementById('robotSvg');
+  if (!svg) return;
+  svg.classList.remove('robot-sad', 'robot-happy', 'robot-thinking', 'robot-surprised', 'robot-laughing');
+  if (s) svg.classList.add('robot-' + s);
+}
+function detectRelapse(text) {
+  const t = text.toLowerCase();
+  const words = ['сорвал', 'съел сладк', 'съела сладк', 'не удержал', 'не удержала', 'позволил себе', 'позволила себе', 'сдался', 'сдалась', 'relapsed', 'ate sugar', 'срыв', 'не смог удерж'];
+  return words.some(w => t.includes(w));
+}
+function getBotReply(text, lang, isRelapse) {
+  const t = text.toLowerCase();
+  const r = botReplies[lang];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  if (isRelapse) return pick(r.relapse);
+  if (/(привет|здравств|хай|\bhi\b|hello)/.test(t)) return pick(r.greeting);
+  if (/(сладк|конфет|шоколад|хочу|sweet|candy|chocolate|crave)/.test(t)) return pick(r.craving);
+  if (/(устал|тяжело|не могу|tired|hard|can.?t)/.test(t)) return pick(r.tired);
+  if (/(плохо|грустн|sad|bad)/.test(t)) return pick(r.sad);
+  if (/(шутк|анекдот|joke|funny|рассмеши)/.test(t)) return pick(r.joke);
+  return pick(r.default);
+}
+function recentRelapse() {
+  if (!state.lastRelapseDate) return false;
+  const diff = (new Date(todayKey()) - new Date(state.lastRelapseDate)) / 86400000;
+  return diff >= 0 && diff <= 3;
+}
+function onChatSubmit(e) {
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  sendChat(text);
+}
+function sendChat(text) {
+  if (!text) return;
+  state.chat.push({ role: 'user', text });
+  save(); renderChat();
+  const isRelapse = detectRelapse(text);
+  const isJoke = /(шутк|анекдот|joke|funny|рассмеши)/i.test(text);
+  if (isRelapse) {
+    setTimeout(() => {
+      setRobotState('surprised');
+      setTimeout(() => {
+        setRobotState('sad');
+        setTimeout(() => {
+          showReasonModal();
+        }, 1400);
+      }, 400);
+    }, 300);
+  } else {
+    setTimeout(() => {
+      if (isJoke) {
+        setRobotState('laughing');
+      } else {
+        setRobotState('thinking');
+      }
+      setTimeout(() => {
+        const reply = getBotReply(text, state.lang, false);
+        state.chat.push({ role: 'bot', text: reply });
+        save(); renderChat();
+        setRobotState('happy');
+        setTimeout(() => setRobotState(''), 900);
+      }, 700);
+    }, 300);
+  }
+}
+function showReasonModal() {
+  document.getElementById('reasonModal').classList.remove('hidden');
+}
+function hideReasonModal() {
+  document.getElementById('reasonModal').classList.add('hidden');
+}
+function onReasonPick(reason) {
+  hideReasonModal();
+  markRelapseToday(reason);
+  const reply = getBotReply('relapse', state.lang, true);
+  state.chat.push({ role: 'bot', text: reply });
+  save(); renderChat();
+  setTimeout(() => {
+    const r = botReplies[state.lang].afterRelapse;
+    state.chat.push({ role: 'bot', text: r[Math.floor(Math.random() * r.length)] });
+    save(); renderChat();
+    setRobotState('happy');
+    setTimeout(() => setRobotState(''), 1000);
+  }, 1200);
+}
+
+function notifPermission() {
+  if (!('Notification' in window)) return 'unsupported';
+  return Notification.permission;
+}
+function updateNotifUI() {
+  const btn = document.getElementById('notifToggle');
+  const perm = notifPermission();
+  if (perm === 'unsupported') { btn.textContent = '—'; return; }
+  if (perm === 'denied') {
+    btn.textContent = T[state.lang].notifDenied;
+    btn.className = 'px-4 py-1.5 rounded-full text-xs font-medium border border-red-200 text-red-600 bg-red-50';
+    return;
+  }
+  if (state.notificationsEnabled && perm === 'granted') {
+    btn.textContent = T[state.lang].notifOn;
+    btn.className = 'px-4 py-1.5 rounded-full text-xs font-medium border border-amber-400 text-white bg-amber-500';
+  } else {
+    btn.textContent = T[state.lang].notifOff;
+    btn.className = 'px-4 py-1.5 rounded-full text-xs font-medium border border-amber-300 text-amber-700 bg-white';
+  }
+}
+async function toggleNotifications() {
+  if (!('Notification' in window)) { toast(T[state.lang].notifNotSupported); return; }
+  if (Notification.permission === 'denied') { toast(T[state.lang].notifDeniedToast); return; }
+  if (Notification.permission === 'default') {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { toast(T[state.lang].notifDeniedToast); updateNotifUI(); return; }
+  }
+  state.notificationsEnabled = !state.notificationsEnabled;
+  save(); updateNotifUI();
+  if (state.notificationsEnabled) toast(T[state.lang].notifEnabledToast);
+}
+function inQuietHours(hour) {
+  const qs = state.quietStart, qe = state.quietEnd;
+  if (qs === qe) return false;
+  if (qs < qe) return hour >= qs && hour < qe;
+  return hour >= qs || hour < qe;
+async function sendNotif(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        await reg.showNotification(title, {
+          body,
+          tag: 'sweetstop',
+          icon: 'icon.svg',
+          badge: 'icon.svg'
+        });
+        return;
+      }
+    }
+    const n = new Notification(title, { body, tag: 'sweetstop', icon: 'icon.svg' });
+    setTimeout(() => n.close(), 8000);
+  } catch(e) {}
+}
+}
+function sendWaterNotification() {
+  const t = notifTexts[state.lang];
+  sendNotif(t.waterTitle, t.waterBody[Math.floor(Math.random() * t.waterBody.length)]);
+}
+function sendSweetNotification() {
+  const t = notifTexts[state.lang];
+  sendNotif(t.sweetTitle, t.sweetBody[Math.floor(Math.random() * t.sweetBody.length)]);
+}
+function startNotifLoop() {
+  setInterval(() => {
+    if (!state.notificationsEnabled) return;
+    const now = new Date();
+    const hour = now.getHours(), minute = now.getMinutes();
+    if (minute > 1) return;
+    if (inQuietHours(hour)) return;
+    const tk = dateKey(now);
+    if (hour >= 6 && hour <= 22 && hour % 2 === 0) {
+      const key = tk + '-' + hour;
+      if (state.lastWaterNotif !== key) { sendWaterNotification(); state.lastWaterNotif = key; save(); }
+    }
+    if (hour >= 6 && hour <= 21 && hour % 3 === 0) {
+      const key = tk + '-' + hour;
+      if (state.lastSweetNotif !== key) { sendSweetNotification(); state.lastSweetNotif = key; save(); }
+    }
+  }, 30000);
+}
+
+function openSettings() {
+  document.getElementById('waterGoalInput').value = state.waterGoal;
+  document.getElementById('quietStartInput').value = state.quietStart;
+  document.getElementById('quietEndInput').value = state.quietEnd;
+  updateNotifUI();
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.add('hidden');
+}
+function changeMonth(delta) {
+  const parts = state.currentMonth.split('-');
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
+  state.currentMonth = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  save(); renderCalendar();
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sweet-freedom-backup-' + todayKey() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(T[state.lang].savedToast);
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = Object.assign(state, data);
+      save();
+      applyLang();
+      renderAll();
+      toast(T[state.lang].importedToast);
+    } catch(err) {
+      alert('Ошибка чтения файла');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function init() {
+  load();
+  applyLang();
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+  document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+  document.querySelectorAll('[data-water]').forEach(b => {
+    b.addEventListener('click', () => {
+      const tk = todayKey();
+      state.water[tk] = (state.water[tk] || 0) + Number(b.dataset.water);
+      save(); renderHome(); renderWater(); checkAchievements();
+    });
+  });
+  document.getElementById('resetWater').addEventListener('click', () => {
+    delete state.water[todayKey()];
+    save(); renderHome(); renderWater();
+  });
+  document.getElementById('chatForm').addEventListener('submit', onChatSubmit);
+  document.getElementById('goAssistant').addEventListener('click', () => setTab('assistant'));
+  document.querySelectorAll('[data-quick]').forEach(b => {
+    b.addEventListener('click', () => sendChat(b.dataset.quick));
+  });
+  document.getElementById('avatarBtn').addEventListener('click', () => document.getElementById('avatarInput').click());
+  document.getElementById('avatarInput').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleAvatarUpload(e.target.files[0]);
+    e.target.value = '';
+  });
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const tk = todayKey();
+      state.moods[tk] = b.dataset.mood;
+      save(); renderMood(); checkAchievements();
+    });
+  });
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  document.getElementById('closeSettings').addEventListener('click', closeSettings);
+  document.getElementById('settingsModal').addEventListener('click', (e) => {
+    if (e.target.id === 'settingsModal') closeSettings();
+  });
+  document.getElementById('saveWaterGoal').addEventListener('click', () => {
+    const v = Number(document.getElementById('waterGoalInput').value);
+    if (v >= 500 && v <= 8000) {
+      state.waterGoal = v; save(); renderHome(); renderWater(); checkAchievements();
+      toast(T[state.lang].savedToast);
+    }
+  });
+  document.getElementById('saveQuiet').addEventListener('click', () => {
+    const s = Number(document.getElementById('quietStartInput').value);
+    const e = Number(document.getElementById('quietEndInput').value);
+    if (s >= 0 && s <= 23 && e >= 0 && e <= 23) {
+      state.quietStart = s; state.quietEnd = e; save();
+      toast(T[state.lang].savedToast);
+    }
+  });
+  document.getElementById('notifToggle').addEventListener('click', toggleNotifications);
+  document.getElementById('testWaterNotif').addEventListener('click', () => {
+    if (Notification.permission === 'granted') sendWaterNotification();
+    else toast(T[state.lang].notifDeniedToast);
+  });
+  document.getElementById('testSweetNotif').addEventListener('click', () => {
+    if (Notification.permission === 'granted') sendSweetNotification();
+    else toast(T[state.lang].notifDeniedToast);
+  });
+  document.getElementById('markRelapseToday').addEventListener('click', () => {
+    closeSettings();
+    showReasonModal();
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportData);
+  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
+    e.target.value = '';
+  });
+  document.getElementById('resetAll').addEventListener('click', () => {
+    if (confirm(T[state.lang].confirmResetAll)) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  });
+  document.querySelectorAll('[data-reason]').forEach(b => {
+    b.addEventListener('click', () => onReasonPick(b.dataset.reason));
+  });
+
+  setTab(state.activeTab || 'home');
+  updateNotifUI();
+  startNotifLoop();
+  checkAchievements();
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+init();
+
+</script>а
+<script src="ai.js"></script>
+<link rel="stylesheet" href="extras.css">
+<script src="extras.js"></script>
+</body>
+</html>

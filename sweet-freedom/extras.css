@@ -1,0 +1,190 @@
+/* === Тёмная тема === */
+body.dark-mode {
+  background: linear-gradient(180deg, #18181b 0%, #27272a 100%) !important;
+  color: #fef3c7 !important;
+}
+body.dark-mode .card {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+}
+body.dark-mode .bg-white\/70,
+body.dark-mode nav,
+body.dark-mode .lang-btn {
+  background-color: rgba(39,39,42,.85) !important;
+  border-color: #3f3f46 !important;
+}
+body.dark-mode .text-amber-900,
+body.dark-mode .text-amber-800 {
+  color: #fef3c7 !important;
+}
+body.dark-mode .text-amber-700,
+body.dark-mode .text-amber-600,
+body.dark-mode .text-amber-500 {
+  color: #fcd34d !important;
+}
+body.dark-mode .bg-amber-50,
+body.dark-mode .bg-amber-50\/50,
+body.dark-mode .bg-amber-100 {
+  background-color: #1c1917 !important;
+  border-color: #44403c !important;
+}
+body.dark-mode input,
+body.dark-mode textarea {
+  background: #18181b !important;
+  color: #fef3c7 !important;
+  border-color: #52525b !important;
+}
+body.dark-mode .modal-content {
+  background: #27272a !important;
+  color: #fef3c7 !important;
+}
+body.dark-mode .stat-chip {
+  background: #1c1917 !important;
+  border-color: #44403c !important;
+}
+body.dark-mode .stat-chip .stat-val { color: #fef3c7 !important; }
+body.dark-mode .chat-bubble-bot {
+  background: #332e2a !important;
+  border-color: #4d433b !important;
+  color: #fef3c7 !important;
+}
+body.dark-mode .quick-btn {
+  background: #3f3f46 !important;
+  color: #fde68a !important;
+  border-color: #52525b !important;
+}
+body.dark-mode .mini-cal-day { background: #3f3f46 !important; }
+body.dark-mode .reason-btn {
+  background: #332e2a !important;
+  border-color: #52525b !important;
+  color: #fef3c7 !important;
+}
+
+/* === Заметки в календаре === */
+.day-cell { position: relative; }
+.day-cell.has-note::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fef3c7;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+}
+.cal-dark .day-cell.has-note::after { background: #fde047; }
+
+.note-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(254, 243, 199, .12);
+  border: 1px solid rgba(253, 230, 138, .25);
+  font-size: 12px;
+  color: #fde68a;
+  cursor: pointer;
+}
+.note-list-item:hover { background: rgba(254, 243, 199, .22); }
+.cal-dark .note-tags-row { margin-top: 10px; }
+.note-tag-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #3f3f46;
+  color: #fde68a;
+  font-size: 12px;
+  border: 1px solid #52525b;
+}
+.note-tag-btn:hover { background: #52525b; }
+
+/* === Голос / микрофон === */
+.voice-btn-active {
+  background: #f59e0b !important;
+  color: #fff !important;
+}
+.mic-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.mic-btn.recording {
+  background: #ef4444 !important;
+  color: #fff !important;
+  animation: micPulse 1s infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); }
+  50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+}
+
+/* === Расширенная аналитика === */
+.analytics-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 76px;
+  margin-top: 8px;
+}
+.ab-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.ab-fill {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  transition: height .35s;
+}
+.ab-lbl { font-size: 9px; color: #a16207; }
+body.dark-mode .ab-lbl { color: #fcd34d !important; }
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.year-month {
+  background: #292524;
+  border: 1px solid #44403c;
+  border-radius: 12px;
+  padding: 8px;
+}
+.year-month-title {
+  font-size: 11px;
+  color: #fef3c7;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.year-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.yd {
+  aspect-ratio: 1/1;
+  border-radius: 3px;
+  background: #3f3f46;
+}
+.yd.clean { background: #f59e0b; }
+.yd.relapse { background: #b91c1c; }
+.yd.today { outline: 1.5px solid #fde047; }
